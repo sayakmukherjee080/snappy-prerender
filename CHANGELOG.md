@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Earlier history predates the release tags; see the Git history for those changes.
 
+## [2.13.0] - 2026-12-17
+
+### Added
+
+- `ogTags` automatic per-route Open Graph and Twitter metadata. It fills missing `og:title`, `og:description`, `og:type`, `og:url`, `og:site_name`, `twitter:title`, `twitter:description` and `twitter:card` from each route's final title, description, canonical/route URL and configured site defaults while preserving existing app tags.
+- `ogTags` options `enabled`, `twitter`, `type`, `image`, `include` and `exclude`. `type` and `image` accept async callbacks, `image` falls back to `metadata.defaultImage`, and routes without an image omit image tags and use `summary`.
+- `ogImages` template-based Open Graph card rendering per route using the existing browser pool. It writes route-mapped PNG or JPEG files, injects image dimensions and alt text plus Twitter card tags, skips routes with an explicit `og:image`, and enables `ogTags` unless it is configured explicitly.
+- `ogImages` knobs for `template`, `width`, `height`, `format`, `quality`, `directory`, `include`, `exclude`, `data` and `style` (`background`, `foreground`, `muted`, `accent`, `fontFamily` and `logo`).
+- Custom HTML card templates with HTML-escaped `{{token}}` placeholders for route metadata, style values, dimensions and fields returned by `data`.
+- CLI flags `--og-tags`, `--og-images`, `--og-image-template`, `--og-image-width`, `--og-image-height`, `--og-image-format`, `--og-image-quality` and `--og-image-dir`.
+- Incremental caching for generated card images: cards are stored and restored with cached HTML, and changes to the card template or local logo invalidate the incremental scope.
+- Report entries `routeDetails[].ogImage` (`file`, `url`, `width`, `height`, `format`, `alt`) and generated card files in `report.files`.
+- `AGENTS.md` agent guide in the published package, plus the README "Instruct your agent" section and `docs/og-images.md` reference.
+
+### Changed
+
+- README and configuration/head/report docs now cover automatic Open Graph tags, per-route card images, tokens, precedence, CLI flags and incremental behavior.
+- Demo landing, checker, releases and `/after/` routes now use automatic metadata and per-route generated Open Graph cards under `/og/` and `/after/og/`.
+
 ## [2.12.3] - 2026-11-08
 
 ### Changed
