@@ -22,8 +22,8 @@ The landing page compares the two with a captured four-stage playback and crawle
 
 ## Build
 
-The demo installs `snappy-prerender` from the repository root (`file:..`) and builds the React
-testcase from `testcase/react`, so run it inside a checkout of this repository:
+The demo installs `snappy-prerender` `2.13.0` from npm and builds the React testcase from
+`testcase/react`, so run it inside a checkout of this repository:
 
 ```sh
 cd demo
@@ -40,6 +40,35 @@ all 254 routes and verifies hydration.
 
 The build writes a root `sitemap.xml` and `robots.txt` for the landing page, releases page and
 prerendered routes, in addition to the prerendered build's own sitemap.
+
+## Publish
+
+The demo can build and upload to the FTP target in one command. FTP credentials live in the
+repository-root `.env` (git-ignored, mode `600`) and are read only by the publish scripts.
+
+Create or update `.env` programmatically from environment variables:
+
+```sh
+FTP_HOST=... FTP_USER=... FTP_PASSWORD=... FTP_REMOTE_DIR=/public_html \
+node demo/setup-publish-env.mjs
+```
+
+Or copy `.env.example` to `.env` and fill it in yourself. Required keys are `FTP_HOST`,
+`FTP_USER`, `FTP_PASSWORD` and `FTP_REMOTE_DIR`; optional keys are `FTP_PORT` (21) and
+`FTP_SECURE` (`false`, `true`/`explicit` FTPS, or `implicit`). `DEMO_ORIGIN` and
+`DEMO_API_ORIGIN` are the public site and checker API origins.
+
+Build and upload:
+
+```sh
+node demo/publish.mjs
+# or from the repository root: npm run publish:demo
+```
+
+The publisher runs `demo/build.mjs` with the origins from `.env`, stages `demo/site` without the
+unprerendered `/before` build, and uploads it to `FTP_REMOTE_DIR`. Use `--skip-build` to re-upload
+existing output or `--check-ftp` to verify the login without building or uploading. It never logs
+credential values and does not pass the FTP settings to the build process.
 
 ## Framework coverage
 

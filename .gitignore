@@ -9,4 +9,7 @@ testcase/*/tmp
 demo/site
 *.log
 *.tgz
+.env
+.env.*
+!.env.example
 .DS_Store

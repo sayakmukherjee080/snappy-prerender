@@ -78,6 +78,8 @@
     "test": "node scripts/run-tests.mjs tests/unit",
     "test:integration": "node scripts/run-tests.mjs tests/integration",
     "benchmark": "node scripts/benchmark.mjs",
+    "publish:demo": "node demo/publish.mjs",
+    "publish:demo:setup": "node demo/setup-publish-env.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "prepublishOnly": "npm run lint && npm test && npm run test:integration"

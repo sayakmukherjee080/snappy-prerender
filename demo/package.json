@@ -8,14 +8,17 @@
     "build": "node build.mjs",
     "serve": "node serve.mjs",
     "start": "node serve.mjs",
+    "publish:ftp": "node publish.mjs",
+    "publish:ftp:setup": "node setup-publish-env.mjs",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "sirv": "3.0.2",
-    "snappy-prerender": "file:.."
+    "snappy-prerender": "2.13.0"
   },
   "devDependencies": {
-    "vite": "^7.3.7"
+    "basic-ftp": "6.2.6",
+    "vite": "7.3.8"
   },
   "engines": {
     "node": ">=22.12.0"
