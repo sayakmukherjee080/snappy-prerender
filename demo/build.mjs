@@ -300,17 +300,17 @@ async function writeReleasesPage() {
       body { margin:0; background:var(--bg); color:var(--text); font-family:"JetBrains Mono","Cascadia Code","SFMono-Regular",Menlo,Consolas,monospace; line-height:1.6; }
       a { color:inherit; }
       .page { width:min(1180px,calc(100% - 2rem)); margin:0 auto; }
-      header { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:1.25rem 0; border-bottom:1px solid var(--line); }
-      .brand { display:flex; align-items:center; gap:.7rem; text-decoration:none; }
-      .brand img { width:auto; height:2rem; border-radius:.4rem; }
-      .brand strong { font-size:1.05rem; letter-spacing:-.03em; }
-      .header-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
-      .header-actions a, .header-actions button { display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .7rem; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer; font:inherit; font-size:.82rem; text-decoration:none; }
+      .topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 0; border-bottom:1px solid var(--line); }
+      .brand { display:flex; align-items:center; gap:.65rem; text-decoration:none; }
+      .brand img { display:block; width:auto; height:1.9rem; border-radius:.35rem; }
+      .brand strong { font-size:1rem; letter-spacing:-.03em; }
+      .header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+      .header-actions a, .header-actions button { display:inline-flex; align-items:center; gap:.35rem; padding:.4rem .65rem; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer; font:inherit; font-size:.78rem; text-decoration:none; }
       .header-actions a:hover, .header-actions button:hover { border-color:var(--accent); color:var(--text); }
-      .header-actions svg { width:.95rem; height:.95rem; fill:currentColor; }
-      .header-actions .icon-link { width:2.1rem; height:2.1rem; padding:0; justify-content:center; border-radius:50%; }
+      .header-actions svg { width:.9rem; height:.9rem; fill:currentColor; }
+      .header-actions .icon-link { width:2rem; height:2rem; padding:0; justify-content:center; border-radius:50%; }
       .header-actions .icon-link svg { width:1rem; height:1rem; }
-      .header-actions .icon-link .npm-mark { height:1.15rem; min-width:1.15rem; background:var(--panel-2); color:var(--text); }
+      .header-actions .icon-link .npm-mark { display:grid; height:1.15rem; min-width:1.15rem; place-items:center; border-radius:.2rem; background:var(--panel-2); color:var(--text); font-size:.56rem; font-weight:800; }
       .theme-icon--moon { display:none; }
       :root[data-theme="light"] .theme-icon--sun { display:none; }
       :root[data-theme="light"] .theme-icon--moon { display:block; }
@@ -328,7 +328,7 @@ async function writeReleasesPage() {
       .version-nav a { display:flex; justify-content:space-between; gap:.6rem; padding:.35rem 0; color:var(--muted); font-family:"JetBrains Mono","Cascadia Code","SFMono-Regular",Consolas,monospace; font-size:.75rem; text-decoration:none; }
       .version-nav a span { color:var(--muted); font-size:.65rem; }
       .version-nav a:hover,.version-nav a.active { color:var(--accent); }
-      .release { padding:1.5rem 0 1.8rem; border-top:1px solid var(--line); }
+      .release { padding:1.5rem 0 1.8rem; border-top:1px solid var(--line); scroll-margin-top:1rem; }
       .release:first-child { border-top:0; padding-top:0; }
       .release header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding:0 0 1rem; border:0; }
       .release-version { display:block; font-size:1.4rem; font-weight:700; letter-spacing:-.04em; }
@@ -344,20 +344,33 @@ async function writeReleasesPage() {
       .release-note { padding:.8rem 1rem; border:1px solid var(--line); border-radius:.7rem; background:var(--panel-2); color:var(--muted)!important; }
       footer { display:flex; justify-content:space-between; gap:1rem; padding:1.25rem 0 2.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; }
       @media (max-width:800px) { .release-layout { grid-template-columns:1fr; gap:1.5rem; } .version-nav { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem .9rem; border-left:0; border-bottom:1px solid var(--line); padding:0 0 .9rem; } .version-nav a { gap:.4rem; } }
-      @media (max-width:480px) { header { flex-wrap:wrap; } .header-actions { width:100%; } .header-actions a, .header-actions button { flex:1 1 auto; justify-content:center; } .header-actions .icon-link { flex:0 0 2.1rem; } .release header { flex-direction:column; } }
+      @media (max-width:480px) { .topbar { flex-wrap:wrap; } .header-actions { width:100%; } .header-actions a, .header-actions button { flex:1 1 auto; justify-content:center; } .header-actions .icon-link { flex:0 0 2rem; } .release header { flex-direction:column; } }
     </style>
   </head>
   <body>
     <div class="page">
-      <header>
-        <a class="brand" href="/"><img src="/logo.png" alt="" /><strong>snappy-prerender</strong></a>
-        <div class="header-actions">
-          <a href="/">Live demo</a>
-          <a class="icon-link" href="https://github.com/sayakmukherjee080/snappy-prerender" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.6 11.6 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
-          <a class="icon-link" href="https://www.npmjs.com/package/snappy-prerender" target="_blank" rel="noreferrer" aria-label="npm package" title="npm"><span class="npm-mark" aria-hidden="true">npm</span></a>
-          <a class="icon-link" href="https://www.producthunt.com/products/snappy-prerender" target="_blank" rel="noreferrer" aria-label="Product Hunt" title="Product Hunt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.3 5h3.1a3.1 3.1 0 0 1 0 6.2h-1.5V17h-1.6V7Zm1.6 1.5v3.2h1.5a1.6 1.6 0 0 0 0-3.2h-1.5Z"/></svg></a>
-          <button class="icon-link" type="button" id="theme-toggle" aria-label="Switch to light theme" title="Switch to light theme"><svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></button>
-        </div>
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="snappy-prerender home">
+          <img src="/logo.png" alt="" />
+          <strong>snappy-prerender</strong>
+        </a>
+        <nav class="header-actions" aria-label="Project links">
+          <a href="/releases/">Releases</a>
+          <a href="https://github.com/sayakmukherjee080/snappy-prerender/blob/main/README.md">Docs</a>
+          <a class="icon-link" href="https://github.com/sayakmukherjee080/snappy-prerender" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.6 11.6 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"/></svg>
+          </a>
+          <a class="icon-link" href="https://www.npmjs.com/package/snappy-prerender" target="_blank" rel="noreferrer" aria-label="npm package" title="npm">
+            <span class="npm-mark" aria-hidden="true">npm</span>
+          </a>
+          <a class="icon-link" href="https://www.producthunt.com/products/snappy-prerender" target="_blank" rel="noreferrer" aria-label="Product Hunt" title="Product Hunt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.3 5h3.1a3.1 3.1 0 0 1 0 6.2h-1.5V17h-1.6V7Zm1.6 1.5v3.2h1.5a1.6 1.6 0 0 0 0-3.2h-1.5Z"/></svg>
+          </a>
+          <button class="icon-link" type="button" id="theme-toggle" aria-label="Switch to light theme" title="Switch to light theme">
+            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+          </button>
+        </nav>
       </header>
       <main>
         <section class="hero">
@@ -396,6 +409,43 @@ async function writeReleasesPage() {
         themeToggle.setAttribute('aria-label', label);
         themeToggle.setAttribute('title', label);
       });
+
+      const versionLinks = [...document.querySelectorAll('.version-nav a')];
+      const releaseSections = [...document.querySelectorAll('.release')];
+      const setActiveVersion = (id) => {
+        for (const link of versionLinks) {
+          const active = link.getAttribute('href') === '#' + id;
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+      };
+      const updateActiveVersion = () => {
+        if (releaseSections.length === 0) return;
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          setActiveVersion(releaseSections[releaseSections.length - 1].id);
+          return;
+        }
+        const offset = 140;
+        let active = releaseSections[0];
+        for (const release of releaseSections) {
+          if (release.getBoundingClientRect().top <= offset) active = release;
+          else break;
+        }
+        setActiveVersion(active.id);
+      };
+      let versionFrame = 0;
+      const scheduleVersionUpdate = () => {
+        if (versionFrame) return;
+        versionFrame = requestAnimationFrame(() => {
+          versionFrame = 0;
+          updateActiveVersion();
+        });
+      };
+      window.addEventListener('scroll', scheduleVersionUpdate, { passive: true });
+      window.addEventListener('resize', scheduleVersionUpdate);
+      window.addEventListener('hashchange', () => setTimeout(updateActiveVersion, 80));
+      updateActiveVersion();
     </script>
   </body>
 </html>`;
