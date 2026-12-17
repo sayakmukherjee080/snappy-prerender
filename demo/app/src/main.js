@@ -150,7 +150,6 @@ function canonicalFor(path) {
 function setSocialMeta(page, path) {
   const title = `${page.title} | snappy-prerender`;
   const canonical = canonicalFor(path);
-  const image = `${PUBLIC_ORIGIN}/og-card.png`;
   setCanonical(canonical);
   setMeta('property', 'og:type', 'website');
   setMeta('property', 'og:site_name', 'snappy-prerender');
@@ -158,23 +157,8 @@ function setSocialMeta(page, path) {
   setMeta('property', 'og:description', page.description);
   setMeta('property', 'og:url', canonical);
   setMeta('property', 'og:locale', 'en_US');
-  setMeta('property', 'og:image', image);
-  setMeta('property', 'og:image:width', '1200');
-  setMeta('property', 'og:image:height', '630');
-  setMeta(
-    'property',
-    'og:image:alt',
-    'snappy-prerender demo: an SPA before and after prerendering',
-  );
-  setMeta('name', 'twitter:card', 'summary_large_image');
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', page.description);
-  setMeta('name', 'twitter:image', image);
-  setMeta(
-    'name',
-    'twitter:image:alt',
-    'snappy-prerender demo: an SPA before and after prerendering',
-  );
 }
 
 /**

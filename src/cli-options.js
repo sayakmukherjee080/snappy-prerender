@@ -195,6 +195,36 @@ export function cliOptions({ values, positionals }) {
     llmsTxt.maxRoutes = Number(values['llms-txt-max-routes']);
   }
   if (Object.keys(llmsTxt).length > 0) options.llmsTxt = llmsTxt;
+  const ogTags = {};
+  if (values['og-tags']) ogTags.enabled = true;
+  if (Object.keys(ogTags).length > 0) options.ogTags = ogTags;
+  const ogImages = {};
+  if (values['og-images']) ogImages.enabled = true;
+  if (values['og-image-template'] !== undefined) {
+    ogImages.enabled = true;
+    ogImages.template = values['og-image-template'];
+  }
+  if (values['og-image-width'] !== undefined) {
+    ogImages.enabled = true;
+    ogImages.width = Number(values['og-image-width']);
+  }
+  if (values['og-image-height'] !== undefined) {
+    ogImages.enabled = true;
+    ogImages.height = Number(values['og-image-height']);
+  }
+  if (values['og-image-format'] !== undefined) {
+    ogImages.enabled = true;
+    ogImages.format = values['og-image-format'];
+  }
+  if (values['og-image-quality'] !== undefined) {
+    ogImages.enabled = true;
+    ogImages.quality = Number(values['og-image-quality']);
+  }
+  if (values['og-image-dir'] !== undefined) {
+    ogImages.enabled = true;
+    ogImages.directory = values['og-image-dir'];
+  }
+  if (Object.keys(ogImages).length > 0) options.ogImages = ogImages;
   if (values['ignore-for-preload'] !== undefined) {
     options.ignoreForPreload = splitList(values['ignore-for-preload']);
   }

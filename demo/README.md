@@ -12,7 +12,7 @@ The landing page compares the two with a captured four-stage playback and crawle
 ## Features
 
 - **Static HTML for every route.** Crawlers get page content, title and links before JavaScript runs.
-- **Metadata that travels.** Titles, descriptions, canonicals, Open Graph, Twitter cards and JSON-LD are written into each page and kept current during client navigation.
+- **Metadata and cards per route.** Titles, descriptions, canonicals, Open Graph, Twitter cards and JSON-LD are written into each page and kept current during client navigation. Open Graph card images can be rendered from a built-in or custom template for each URL; the demo generates them under `/og/` and `/after/og/`.
 - **Sitemap, robots and llms.txt.** Write a sitemap, update robots.txt and generate an llms.txt route index for AI crawlers from the pages you actually built.
 - **A check after boot.** Each page is reloaded with your real bundle and reported as hydrated, re-rendered or undetected, with per-route policies.
 - **Faster repeat builds.** Reuse unchanged routes, revalidate API data and downloaded assets, and protect the cache from concurrent builds.
@@ -50,8 +50,7 @@ Preact, Angular, Solid, Lit, Ember and vanilla JavaScript.
 
 ## Discovery
 
-The landing page and releases page carry canonical, Open Graph and Twitter Card metadata. The
-landing page also emits `WebPage` and `SoftwareApplication` JSON-LD. The root `robots.txt` keeps
+The landing page, checker and releases page carry canonical, Open Graph and Twitter Card metadata and each gets its own generated card image under `/og/`. Every prerendered route under `/after/` gets a generated card under `/after/og/` unless the app explicitly provides `og:image`. The landing page also emits `WebPage` and `SoftwareApplication` JSON-LD. The root `robots.txt` keeps
 the intentionally empty `/before/` build and the `/playback/` snapshots out of search results.
 
 ## Site checker

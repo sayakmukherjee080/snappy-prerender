@@ -19,6 +19,16 @@ snappy-prerender turns a client-rendered build into one static HTML file per rou
 
 ## Quick start
 
+### Instruct your agent
+
+Paste this into your coding agent (Claude Code, Codex, Cursor, OpenCode, or any agent that can run commands and edit files):
+
+> Set up `snappy-prerender` for this project. If it is not installed, run `npm install --save-dev snappy-prerender`. Read `node_modules/snappy-prerender/AGENTS.md` (or the [agent guide on GitHub](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/AGENTS.md)) and follow its setup checklist: inspect the framework and build output, wire the Vite plugin or postbuild CLI, configure routes, metadata and any needed prerender options, enable per-route Open Graph tags and card images when useful, then verify with a dry run and a real build.
+
+The agent guide lists every capability, option, CLI flag, framework note and limitation, plus setup and troubleshooting checks. The package ships `AGENTS.md`, so an agent working in an installed project can read it directly from `node_modules/snappy-prerender/AGENTS.md`.
+
+Manual setup:
+
 ```sh
 npm install --save-dev snappy-prerender
 ```
@@ -77,15 +87,56 @@ No react-snap code is reused.
 ## What you get
 
 - **Static HTML per route.** `route/index.html` or `route.html`, plus `404.html`. Routes come from a list, links, a sitemap or a crawl.
-- **Metadata in the first response.** Titles, descriptions, canonical URLs, Open Graph, Twitter cards and JSON-LD. React apps get `Head`; other frameworks call `setHead`. Site defaults live in one `metadata` block.
-- **Discovery files.** A sitemap built from rendered routes, a sitemap line in `robots.txt`, and an optional `llms.txt` index.
+- **Metadata and card images in the first response.** Titles, descriptions, canonical URLs, Open Graph, Twitter cards and JSON-LD, with optional automatic per-route tags and template-rendered Open Graph card images. React apps get `Head`; other frameworks call `setHead`. Site defaults live in one `metadata` block.
+- **Discovery files.** A sitemap built from rendered routes, a sitemap line in `robots.txt`, and an optional `llms.txt` index for AI crawlers.
 - **Boot check.** Reloads each page with your bundle and reports hydrated, re-rendered or undetected, with per-route policies.
 - **Deterministic output.** Frozen clock, time zone and seeded `Math.random` during the build.
 - **Captured state.** Ajax responses, `window.snapSaveState()` data, CSS-in-JS styles and form values are written into the page.
 - **Output tuning.** Critical CSS, HTML and CSS minification, preconnect and preload hints, a preload manifest, and strict or hash-based CSP.
-- **Locales.** Path-prefixed or single-locale builds with `hreflang`, localized URLs and sitemap alternates.
-- **Incremental builds.** Reuses unchanged routes and revalidates cached API responses and assets.
+- **Third-party assets.** Download and localize allowlisted CSS, fonts, images and scripts into the build with `vendorAssets`.
+- **Locales.** Path-prefixed or single-locale builds with `hreflang`, localized URLs, sitemap alternates and cookie/localStorage SEO locale seeding.
+- **Incremental builds.** Reuses unchanged routes and revalidates cached API responses, generated cards and vendored assets.
 - **Audit and drift.** Reports broken links, metadata, sitemap and CSP issues, plus changes against a saved baseline.
+
+## Automatic Open Graph tags and card images
+
+Every route can get its own Open Graph and Twitter tags, plus a generated card image, without adding `Head` to every page:
+
+```js
+// snappy.config.js
+export default {
+  metadata: {
+    siteUrl: 'https://example.com',
+    siteName: 'Example',
+    trailingSlash: 'always',
+  },
+  ogTags: {
+    type: ({ route }) => (route.startsWith('/blog/') ? 'article' : 'website'),
+  },
+  ogImages: {
+    width: 1200,
+    height: 630,
+    format: 'png', // or 'jpeg'
+    quality: 90,
+    directory: 'og',
+    include: ['/blog/*'],
+    style: {
+      background: '#111827',
+      foreground: '#f9fafb',
+      muted: '#9ca3af',
+      accent: '#34d399',
+      fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+      logo: './assets/logo.png',
+    },
+  },
+};
+```
+
+- `ogTags: true` fills missing `og:title`, `og:description`, `og:type`, `og:url`, `og:site_name` and Twitter tags from each route's final title, description, canonical URL and metadata defaults. Existing app tags always win. Async `type` and `image` callbacks, route `include`/`exclude`, `twitter: false`, and `metadata.defaultImage` fallback are supported. If no image exists, image tags are omitted and `twitter:card` is `summary`.
+- `ogImages` renders one card per route using the existing browser pool. It writes `og/...` images, injects `og:image`, `og:image:width`, `og:image:height`, `og:image:alt`, `twitter:image`, `twitter:image:alt` and `twitter:card=summary_large_image`, and skips routes that already provide `og:image`. Enabling `ogImages` enables `ogTags` unless you configure it yourself.
+- Knobs: `width`, `height`, `format`, `quality`, `directory`, `include`, `exclude`, `data` callback, `style` colors/font/logo, and `template` for a custom HTML file with escaped `{{title}}`, `{{description}}`, `{{url}}`, `{{route}}`, `{{siteName}}`, `{{logo}}` and custom tokens.
+- CLI flags: `--og-tags`, `--og-images`, `--og-image-template`, `--og-image-width`, `--og-image-height`, `--og-image-format`, `--og-image-quality` and `--og-image-dir`.
+- Generated cards are stored and restored by `incremental`, appear in `report.routeDetails[].ogImage` and `report.files`, and respect `dryRun`. Both features require `metadata.siteUrl`. See [Open Graph tags and card images](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/og-images.md) for every option, token and precedence rule.
 
 ## How it works
 
@@ -158,8 +209,10 @@ A prerendering service renders pages per request for bots on its own servers. sn
 
 ## Documentation
 
+- [Agent guide and complete capability reference](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/AGENTS.md)
 - [Configuration, options and API](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/configuration.md)
 - [Head and metadata](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/head.md)
+- [Open Graph tags and card images](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/og-images.md)
 - [Rendering, readiness and hydration](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/hydration.md)
 - [Output, assets and captured state](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/output.md)
 - [Locales and hreflang](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/locales.md)

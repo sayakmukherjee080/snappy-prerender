@@ -5,10 +5,12 @@ import {
   validateHydrationConfig,
   validateLocales,
   validateMetadata,
+  validateOpenGraph,
   validateRouteOverrides,
   validateSeoLocale,
 } from './config-validation.js';
 import { addConfigWarnings } from './config-warnings.js';
+import { normaliseOgImages, normaliseOgTags } from './og-config.js';
 
 /**
  * Upper bound applied to the derived default concurrency. Browser pages are memory
@@ -176,6 +178,8 @@ export const DEFAULTS = Object.freeze({
   failOnBuildOriginMetadata: false,
   pruneStaleRoutes: false,
   metadata: null,
+  ogTags: false,
+  ogImages: false,
   failOnError: true,
   dryRun: false,
   logLevel: 'info',
@@ -195,6 +199,8 @@ const MULTI_TYPE_KEYS = new Set([
   'incremental',
   'vendorAssets',
   'llmsTxt',
+  'ogTags',
+  'ogImages',
 ]);
 
 // Freeze the nested list defaults as well, so a consumer cannot mutate the defaults
@@ -260,6 +266,12 @@ export function resolveConfig(userOptions = {}) {
   config.incremental = normaliseIncremental(config.incremental);
   config.vendorAssets = normaliseVendorAssets(config.vendorAssets);
   config.llmsTxt = normaliseLlmsTxt(config.llmsTxt);
+  const explicitOgTags = userOptions.ogTags;
+  config.ogTags = normaliseOgTags(config.ogTags);
+  config.ogImages = normaliseOgImages(config.ogImages);
+  // Card rendering exists to publish Open Graph images, so enabling it turns on
+  // automatic tag injection unless the caller explicitly set ogTags themselves.
+  if (config.ogImages.enabled && explicitOgTags === undefined) config.ogTags.enabled = true;
   normaliseLocales(config);
   normaliseSeoLocale(config);
   validateConfig(config);
@@ -746,6 +758,7 @@ export function validateConfig(config) {
   validateClock(config);
   validateHydrationConfig(config);
   validateMetadata(config);
+  validateOpenGraph(config);
   validateLocales(config);
   validateSeoLocale(config);
   validateRouteOverrides(config.routeOverrides);

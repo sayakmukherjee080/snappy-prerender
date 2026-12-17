@@ -522,6 +522,79 @@ export function validateSeoLocale(config) {
   }
 }
 
+const OG_LOGO_MIME_BY_EXTENSION = new Set([
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.gif',
+  '.webp',
+  '.svg',
+  '.avif',
+]);
+const OG_URL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+/**
+ * Validates Open Graph option relationships, local template/logo paths and the
+ * public site URL required to build absolute metadata and card image URLs.
+ * @param {object} config
+ */
+export function validateOpenGraph(config) {
+  const tags = config.ogTags;
+  const images = config.ogImages;
+  if (!tags || !images) {
+    throw new TypeError('ogTags and ogImages must be normalised before validation');
+  }
+  if (images.enabled && !tags.enabled) {
+    throw new TypeError('ogImages requires ogTags: remove ogTags: false or disable ogImages');
+  }
+  if ((tags.enabled || images.enabled) && !config.metadata?.siteUrl) {
+    throw new TypeError(
+      'ogTags and ogImages need metadata.siteUrl so og:url and generated image URLs are absolute',
+    );
+  }
+  if (images.template) {
+    assertExistingFile(images.template, 'ogImages.template');
+  }
+  const logo = images.style?.logo;
+  if (logo) {
+    if (/^data:/i.test(logo)) {
+      if (!/^data:image\//i.test(logo)) {
+        throw new TypeError('ogImages.style.logo data URLs must use an image media type');
+      }
+    } else if (/^https?:/i.test(logo)) {
+      // Remote logos are loaded by the card browser directly.
+    } else if (OG_URL_SCHEME.test(logo)) {
+      throw new TypeError(
+        'ogImages.style.logo must be a local image path, an http(s) URL or a data:image URL',
+      );
+    } else {
+      assertExistingFile(logo, 'ogImages.style.logo');
+      const lower = logo.toLowerCase();
+      const supported = [...OG_LOGO_MIME_BY_EXTENSION].some((extension) =>
+        lower.endsWith(extension),
+      );
+      if (!supported) {
+        throw new TypeError(
+          'ogImages.style.logo must be a png, jpeg, gif, webp, svg or avif file or an http(s)/data URL',
+        );
+      }
+    }
+  }
+}
+
+// Rejects a missing or non-file config asset with a clear label.
+function assertExistingFile(value, label) {
+  let stats = null;
+  try {
+    stats = fs.statSync(value);
+  } catch {
+    stats = null;
+  }
+  if (!stats?.isFile()) {
+    throw new TypeError(`${label} must point to an existing file`);
+  }
+}
+
 // The metadata keys the head component reads, so a typo is reported instead of ignored.
 const METADATA_KEYS = new Set([
   'siteUrl',

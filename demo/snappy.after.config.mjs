@@ -16,9 +16,19 @@ export default {
   sitemap: true,
   llmsTxt: true,
   preloadManifest: true,
+  ogTags: true,
+  ogImages: {
+    style: {
+      background: '#1e1e1e',
+      foreground: '#d4d4d4',
+      muted: '#a3a3a3',
+      accent: '#7ee787',
+      fontFamily: '"JetBrains Mono", "Cascadia Code", SFMono-Regular, Consolas, monospace',
+      logo: '../assets/snappy-logo.png',
+    },
+  },
   metadata: {
     ...testcaseConfig.metadata,
     siteUrl: process.env.DEMO_ORIGIN ?? 'https://snappy-demo.example',
-    defaultImage: '/og-card.png',
   },
 };

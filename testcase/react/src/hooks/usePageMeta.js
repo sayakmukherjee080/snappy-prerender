@@ -68,10 +68,10 @@ export function usePageMeta({
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:site_name', SITE_NAME);
     setMetaTag('property', 'og:type', 'website');
-    setMetaTag('name', 'twitter:card', image ? 'summary_large_image' : 'summary');
     setMetaTag('name', 'twitter:title', fullTitle);
     setMetaTag('name', 'twitter:description', description);
     if (image) {
+      setMetaTag('name', 'twitter:card', 'summary_large_image');
       setMetaTag('property', 'og:image', image);
       setMetaTag('property', 'og:image:alt', fullTitle);
       setMetaTag('name', 'twitter:image', image);

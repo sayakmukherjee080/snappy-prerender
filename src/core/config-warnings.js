@@ -107,6 +107,9 @@ export function addConfigWarnings(config, userOptions, defaults) {
   if (config.llmsTxt.enabled && config.saveAs !== 'html') {
     warn(`llmsTxt is skipped when saveAs is '${config.saveAs}'`);
   }
+  if ((config.ogTags.enabled || config.ogImages.enabled) && config.saveAs !== 'html') {
+    warn(`ogTags and ogImages are skipped when saveAs is '${config.saveAs}'`);
+  }
   if (config.drift && config.saveAs !== 'html') {
     warn(`drift is skipped when saveAs is '${config.saveAs}'`);
   }

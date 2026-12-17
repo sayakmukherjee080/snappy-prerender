@@ -18,18 +18,11 @@
       content="Prerender every route of an existing SPA to static HTML at build time. No server renderer, no framework migration. MIT-licensed react-snap alternative."
     />
     <meta property="og:url" content="__DEMO_ORIGIN__/" />
-    <meta property="og:image" content="__DEMO_ORIGIN__/og-card.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="snappy-prerender: static HTML for SPAs" />
-    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="snappy-prerender: static prerendering for any SPA" />
     <meta
       name="twitter:description"
       content="Prerender every route of an existing SPA to static HTML at build time. No server renderer, no framework migration."
     />
-    <meta name="twitter:image" content="__DEMO_ORIGIN__/og-card.png" />
-    <meta name="twitter:image:alt" content="snappy-prerender: static HTML for SPAs" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -648,7 +641,7 @@
               <div class="social-body">
                 <p>Check the link preview.</p>
                 <div class="link-card">
-                  <img class="social-image" data-social-image src="/og-card.png" alt="" />
+                  <img class="social-image" data-social-image src="/after/og/index.png" alt="" />
                   <div class="social-image-empty" data-social-empty hidden>No og:image</div>
                   <div class="link-copy"><span class="link-site" data-social-site>snappy-prerender</span><strong class="link-title" data-social-title>snappy-prerender</strong><p class="link-description" data-social-description>Static prerendering for existing single-page apps.</p></div>
                 </div>
@@ -660,7 +653,7 @@
               <div class="social-body">
                 <p>Testing the link preview on both builds.</p>
                 <div class="link-card">
-                  <img class="social-image" data-social-image src="/og-card.png" alt="" />
+                  <img class="social-image" data-social-image src="/after/og/index.png" alt="" />
                   <div class="social-image-empty" data-social-empty hidden>No og:image</div>
                   <div class="link-copy"><span class="link-site" data-social-site>snappy-prerender</span><strong class="link-title" data-social-title>snappy-prerender</strong><p class="link-description" data-social-description>Static prerendering for existing single-page apps.</p></div>
                 </div>
@@ -672,7 +665,7 @@
               <div class="social-body">
                 <p>The feed reads the same Open Graph tags.</p>
                 <div class="link-card">
-                  <img class="social-image" data-social-image src="/og-card.png" alt="" />
+                  <img class="social-image" data-social-image src="/after/og/index.png" alt="" />
                   <div class="social-image-empty" data-social-empty hidden>No og:image</div>
                   <div class="link-copy"><span class="link-site" data-social-site>snappy-prerender</span><strong class="link-title" data-social-title>snappy-prerender</strong><p class="link-description" data-social-description>Static prerendering for existing single-page apps.</p></div>
                 </div>
@@ -909,7 +902,7 @@
           button.setAttribute('aria-pressed', String(button.dataset.social === mode));
         }
         const data = mode === 'after'
-          ? { title: 'snappy-prerender', description: 'Static prerendering for existing single-page apps.', image: localImage('/og-card.png'), site: 'snappy-prerender' }
+          ? { title: 'snappy-prerender', description: 'Static prerendering for existing single-page apps.', image: localImage('/after/og/index.png'), site: 'snappy-prerender' }
           : { title: 'snappy-prerender', description: null, image: null, site: 'snappy-prerender' };
         for (const image of document.querySelectorAll('[data-social-image]')) {
           image.hidden = !data.image;

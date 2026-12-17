@@ -102,6 +102,14 @@ is skipped in `--dry-run`.
         "images": [],
         "inlineStyleAttributes": 0
       },
+      "ogImage": {
+        "file": "og/index.png",
+        "url": "https://example.com/og/index.png",
+        "width": 1200,
+        "height": 630,
+        "format": "png",
+        "alt": "Home"
+      },
       "hydrationErrors": [],
       "ignoredHydrationErrors": [],
       "hydrationPolicy": "strict",
@@ -149,6 +157,8 @@ after the run (`"replaced"`); a first run reports `"created"` and does not list 
 | `statusChanged` | Only `noindex` or `notFound` changed. |
 | `failures` | Statuses selected by `failOnDrift` that had at least one route. |
 | `ok` | False when a selected failure is present. |
+
+Routes generated with `ogImages` also carry `ogImage` with the written card's `file`, public `url`, `width`, `height`, `format` and `alt`. Generated cards are included in `report.files` and stored in the incremental cache beside generated scripts.
 
 The report's route records also carry `htmlHash`, `contentHash`, `textLength`, `lastmod`,
 `driftStatus` and `driftReasons` when drift is enabled. `htmlHash` is the exact final file

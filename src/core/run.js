@@ -185,6 +185,7 @@ export async function prerender(userOptions = {}, { log: injectedLog } = {}) {
 
     phaseStartedAt = Date.now();
     const verifiable = await writeAllRoutes({
+      browser,
       rendered: renderedRoutes,
       routeLocales,
       localePlan,

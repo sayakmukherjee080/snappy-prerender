@@ -7,6 +7,8 @@ import { inlineCriticalCss, inlineLocalVendorStylesheets } from './inline-css.js
 import { applyLocaleMetadata, buildLocaleLinks, localePageUrl } from './locales.js';
 import { minifyHtml } from './minify.js';
 import { normaliseHtml } from './normalize.js';
+import { createOgCardRenderer } from './og-images.js';
+import { applyRouteOpenGraph } from './og-write.js';
 import {
   findOutputCollisions,
   routeToFile,
@@ -36,6 +38,7 @@ const WRITE_CONCURRENCY = 4;
  * failure is recorded against its route instead of aborting the remaining writes.
  */
 export async function writeAllRoutes({
+  browser,
   rendered,
   routeLocales = new Map(),
   localePlan = null,
@@ -51,6 +54,7 @@ export async function writeAllRoutes({
 }) {
   const sorted = [...report.routes].sort();
   const conflicted = reportOutputCollisions({ routes: sorted, config, log, report });
+  const cardRenderer = await createOgCardRenderer({ browser, config });
 
   await writeStateScripts({ rendered, outputDir, config, log, report });
 
@@ -96,6 +100,7 @@ export async function writeAllRoutes({
           localeScripts,
           cacheEnabled: Boolean(incremental),
           vendor,
+          cardRenderer,
         });
         return {
           route,
@@ -154,6 +159,7 @@ export async function writeAllRoutes({
       images: file.images ?? [],
       alternates: file.alternates ?? [],
       localeUrl: file.localeUrl ?? null,
+      ogImage: file.ogImage ?? null,
       mode: null,
       framework: null,
       hydrationErrors: [],
@@ -281,6 +287,7 @@ async function writeRouteOutput({
   localeScripts = new Map(),
   cacheEnabled = false,
   vendor = null,
+  cardRenderer = null,
 }) {
   if (result.screenshot) {
     const file = routeToScreenshotFile(route, config);
@@ -408,6 +415,16 @@ async function writeRouteOutput({
       }
     }
   }
+  const og = await applyRouteOpenGraph({
+    document,
+    route,
+    config,
+    outputDir,
+    report,
+    cardRenderer,
+  });
+  const ogChanged = og.changed;
+  const ogImage = og.ogImage;
   if (
     stats.removedElements > 0 ||
     stats.removedAttributes > 0 ||
@@ -467,10 +484,10 @@ async function writeRouteOutput({
   }
   const meta = collectPageMetaFromDocument(document);
   let output =
-    transformedHtml !== null && preloadAdded === 0 && !cspChanged && !localeChanged
+    transformedHtml !== null && preloadAdded === 0 && !cspChanged && !localeChanged && !ogChanged
       ? transformedHtml
       : serialize(document);
-  if (localeChanged && config.minifyHtml) {
+  if ((localeChanged || ogChanged) && config.minifyHtml) {
     output = await minifyHtml(output, config.minifyHtml, config.minifyCss);
   }
   warnOnBuildOriginMetadata({
@@ -515,6 +532,7 @@ async function writeRouteOutput({
       localeUrl: locale
         ? localePageUrl(locale, baseRoute, config, localePlan?.mode ?? 'path')
         : null,
+      ogImage,
       inlineStyleAttributes: meta.inlineStyleAttributes,
       buildOriginUrls: buildOrigins,
     },

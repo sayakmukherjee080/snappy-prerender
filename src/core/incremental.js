@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parse } from 'parse5';
 import {
   acquireIncrementalLock,
-  addStorageStateToScope,
+  addExternalFileHashesToScope,
   hashFile,
   INCREMENTAL_CACHE_VERSION,
   INCREMENTAL_TOOL_VERSION,
@@ -38,7 +38,7 @@ export async function createIncrementalRun({ config, sourceDir, outputDir, cache
   });
   try {
     const previous = await readIncrementalCache(cachePath);
-    const scope = await addStorageStateToScope(incrementalScope(config, sourceDir), config);
+    const scope = await addExternalFileHashesToScope(incrementalScope(config, sourceDir), config);
     const run = new IncrementalRun({
       config,
       sourceDir,
@@ -830,9 +830,7 @@ class IncrementalRun {
     const files = [];
     for (const entry of report.files) {
       if (!entry.file) continue;
-      if (!entry.file.startsWith('snappy/') && !entry.file.startsWith('snappy-seo-locale-')) {
-        continue;
-      }
+      if (!isGeneratedOutputFile(entry.file, this.config)) continue;
       const contents = await fs.readFile(path.join(this.outputDir, entry.file)).catch(() => null);
       if (contents === null) continue;
       await writeFileIfChanged({
@@ -923,6 +921,7 @@ function sanitizeDetail(detail) {
     images: detail.images ?? [],
     alternates: detail.alternates ?? [],
     localeUrl: detail.localeUrl ?? null,
+    ogImage: detail.ogImage ?? null,
     inlineStyleAttributes: detail.inlineStyleAttributes ?? 0,
     buildOriginUrls: detail.buildOriginUrls ?? [],
   };
@@ -970,6 +969,14 @@ function cssUrls(css) {
 // Generated scripts are written after capture, so their first-load 404 is expected.
 function isGeneratedFile(url) {
   return /\/(?:snappy\/state-[^/]+\.js|snappy-seo-locale-[^/]+\.js)(?:[?#].*)?$/.test(String(url));
+}
+
+// Reports whether an output file belongs to a generated feature that incremental runs
+// must copy beside cached HTML and restore after the build wipes the output directory.
+function isGeneratedOutputFile(file, config) {
+  if (file.startsWith('snappy/') || file.startsWith('snappy-seo-locale-')) return true;
+  const directory = config.ogImages?.enabled ? config.ogImages.directory : null;
+  return Boolean(directory && file.startsWith(`${directory}/`));
 }
 
 // Parses srcset into URLs, ignoring descriptors.

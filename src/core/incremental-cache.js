@@ -170,6 +170,8 @@ export function incrementalScope(config, sourceDir) {
     base: config.base,
     flatOutput: config.flatOutput,
     metadata: config.metadata,
+    ogTags: config.ogTags,
+    ogImages: config.ogImages,
     notFoundRoute: config.notFoundRoute,
     locales: config.locales,
     seoLocale: config.seoLocale,
@@ -225,13 +227,14 @@ export function incrementalScope(config, sourceDir) {
 }
 
 /**
- * Adds the content hash of every storage state that can affect rendered output. The
- * cache stores the hash, never the cookies themselves.
+ * Adds content hashes of external config files that can affect output: storage state
+ * files, the card template and a local card logo. The cache stores hashes, never the
+ * cookies themselves.
  * @param {string} scopeHash
  * @param {object} config
  * @returns {Promise<string>}
  */
-export async function addStorageStateToScope(scopeHash, config) {
+export async function addExternalFileHashesToScope(scopeHash, config) {
   const files = new Set();
   if (config.storageState) files.add(path.resolve(config.storageState));
   for (const override of config.routeOverrides ?? []) {
@@ -239,6 +242,11 @@ export async function addStorageStateToScope(scopeHash, config) {
   }
   for (const locale of config.locales?.list ?? []) {
     if (locale.storageState) files.add(path.resolve(locale.storageState));
+  }
+  if (config.ogImages?.enabled) {
+    if (config.ogImages.template) files.add(path.resolve(config.ogImages.template));
+    const logo = config.ogImages.style?.logo;
+    if (logo && !/^(?:https?:|data:)/i.test(logo)) files.add(path.resolve(logo));
   }
   if (files.size === 0) return scopeHash;
   const parts = [scopeHash];

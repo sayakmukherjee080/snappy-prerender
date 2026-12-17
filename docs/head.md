@@ -121,3 +121,7 @@ React apps import `Head`. Vue, Svelte, Preact, Angular, Solid, Lit, Ember and va
 The entry is plain JavaScript with JSDoc types for `HeadProps`, `HeadTag`, `HeadAttributes`, `HeadChange` and the imperative API. It has no TypeScript files.
 
 This is a client-side head manager. It deliberately has no `HelmetProvider`, `helmetContext`, `HelmetData`, `renderStatic()`, streaming or server rendering API. The prerenderer runs the real app in a browser and captures the live head.
+
+## Automatic Open Graph tags and card images
+
+For routes that do not mount `Head` or call `setHead`, enable prerender-time `ogTags` injection and optional per-route `ogImages` card rendering. See [Open Graph tags and card images](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/og-images.md) for the configuration reference, precedence rules, template tokens and output behavior.

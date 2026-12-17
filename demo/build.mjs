@@ -274,15 +274,8 @@ async function writeReleasesPage() {
     <meta property="og:title" content="snappy-prerender releases: react-snap alternative for every SPA" />
     <meta property="og:description" content="Release notes for snappy-prerender, the maintained react-snap alternative for React, Vue, Svelte, Preact, Angular, Solid, Lit, Ember and vanilla single-page apps." />
     <meta property="og:url" content="${origin}/releases/" />
-    <meta property="og:image" content="${origin}/og-card.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="snappy-prerender releases" />
-    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="snappy-prerender releases" />
     <meta name="twitter:description" content="Release notes for the framework-agnostic react-snap alternative." />
-    <meta name="twitter:image" content="${origin}/og-card.png" />
-    <meta name="twitter:image:alt" content="snappy-prerender releases" />
     <link rel="icon" href="/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -719,6 +712,17 @@ await prerender({
   llmsTxt: false,
   preloadManifest: false,
   logLevel: 'warn',
+  ogTags: true,
+  ogImages: {
+    style: {
+      background: '#1e1e1e',
+      foreground: '#d4d4d4',
+      muted: '#a3a3a3',
+      accent: '#7ee787',
+      fontFamily: '"JetBrains Mono", "Cascadia Code", SFMono-Regular, Consolas, monospace',
+      logo: path.join(repo, 'assets', 'snappy-logo.png'),
+    },
+  },
   metadata: { siteUrl: origin, siteName: 'snappy-prerender', trailingSlash: 'always' },
   routeOverrides: [
     { match: '/', waitFor: '.benefit-grid' },

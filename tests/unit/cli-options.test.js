@@ -92,4 +92,29 @@ describe('cliOptions drift and container flags', () => {
     assert.equal(options.incremental.enabled, true);
     assert.equal(options.incremental.mode, 'trust');
   });
+
+  it('maps Open Graph flags', () => {
+    const tags = cliOptions({ values: { 'og-tags': true }, positionals: [] });
+    assert.deepEqual(tags.ogTags, { enabled: true });
+    const images = cliOptions({
+      values: {
+        'og-image-template': 'og/card.html',
+        'og-image-width': '800',
+        'og-image-height': '420',
+        'og-image-format': 'jpeg',
+        'og-image-quality': '75',
+        'og-image-dir': 'cards',
+      },
+      positionals: [],
+    });
+    assert.deepEqual(images.ogImages, {
+      enabled: true,
+      template: 'og/card.html',
+      width: 800,
+      height: 420,
+      format: 'jpeg',
+      quality: 75,
+      directory: 'cards',
+    });
+  });
 });

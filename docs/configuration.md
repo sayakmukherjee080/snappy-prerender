@@ -143,12 +143,16 @@ The function runs once per build. If it throws, the CLI stops before rendering.
 | Option | Default | Description |
 | --- | --- | --- |
 | `metadata` | `null` | Site defaults: `siteUrl`, `siteName`, `titleTemplate`, `defaultImage`, `trailingSlash`, `base` |
+| `ogTags` | `false` | Fill missing Open Graph/Twitter tags from each route's final metadata. `true` or `{ enabled, twitter, type, image, include, exclude }` |
+| `ogImages` | `false` | Render a template-based Open Graph card image per route. `true` or `{ enabled, template, width, height, format, quality, directory, include, exclude, data, style }` |
 | `locales` | `null` | Locale matrix for path or single mode, hreflang, canonical, `og:locale` and sitemap alternates |
 | `seoLocale` | `null` | Cookie or localStorage locale seed and output bootstrap |
 | `sitemap` | `false` | Write `sitemap.xml` from indexable routes and add it to `robots.txt`. Needs `metadata.siteUrl` |
 | `imageSitemap` | `false` | Add same-origin page images to the sitemap |
 | `llmsTxt` | `false` | Write `llms.txt`. `true` uses defaults, or pass `file`, `title`, `description`, `include`, `exclude`, `maxRoutes` |
 | `sitemapLastmod` | `false` | Add `lastmod` from the drift baseline. Requires `drift` and `sitemap` |
+
+For Open Graph precedence, template tokens, card styles and CLI flags, see [Open Graph tags and card images](og-images.md).
 
 ## Verification
 

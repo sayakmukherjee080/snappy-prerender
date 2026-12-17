@@ -12,8 +12,8 @@ export const FEATURES = [
   ],
   [
     'Metadata that travels',
-    'Titles, descriptions, canonicals, Open Graph, Twitter cards and JSON-LD are written into each page and kept current during client navigation.',
-    `${DOCS}/head.md`,
+    'Titles, descriptions, canonicals, Open Graph, Twitter cards and JSON-LD are written into each page, with optional per-route card images rendered from templates.',
+    `${DOCS}/og-images.md`,
   ],
   [
     'Sitemap, robots and llms.txt',

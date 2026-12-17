@@ -140,6 +140,14 @@ Options:
       --llms-txt              Write llms.txt with the rendered routes
       --llms-txt-file <file>  llms.txt output path (default: llms.txt)
       --llms-txt-max-routes <n>  Largest number of routes listed in llms.txt
+      --og-tags               Fill missing Open Graph and Twitter tags per route
+      --og-images             Render one Open Graph card image per route
+      --og-image-template <file>  HTML template with {{tokens}} for card images
+      --og-image-width <n>    Card image width in pixels (default: 1200)
+      --og-image-height <n>   Card image height in pixels (default: 630)
+      --og-image-format <format>  png | jpeg (default: png)
+      --og-image-quality <n>  JPEG quality from 0 to 100 (default: 90)
+      --og-image-dir <dir>    Output directory for card images (default: og)
       --ignore-for-preload <names>  File names excluded from the manifest, comma separated
       --cache-ajax-requests   Expose captured JSON responses as window.snapStore
       --max-cached-bytes <n>  Largest JSON response cached per request (default: 5242880)
@@ -301,6 +309,14 @@ async function main() {
       'llms-txt': { type: 'boolean' },
       'llms-txt-file': { type: 'string' },
       'llms-txt-max-routes': { type: 'string' },
+      'og-tags': { type: 'boolean' },
+      'og-images': { type: 'boolean' },
+      'og-image-template': { type: 'string' },
+      'og-image-width': { type: 'string' },
+      'og-image-height': { type: 'string' },
+      'og-image-format': { type: 'string' },
+      'og-image-quality': { type: 'string' },
+      'og-image-dir': { type: 'string' },
       'ignore-for-preload': { type: 'string', multiple: true },
       'cache-ajax-requests': { type: 'boolean' },
       'remove-scripts': { type: 'boolean' },
@@ -387,6 +403,20 @@ async function main() {
         ? { ...base, ...cli.llmsTxt }
         : cli.llmsTxt;
   }
+  if (cli.ogTags) {
+    const base = fileConfig.ogTags;
+    options.ogTags =
+      typeof base === 'object' && base !== null && !Array.isArray(base)
+        ? { ...base, ...cli.ogTags }
+        : cli.ogTags;
+  }
+  if (cli.ogImages) {
+    const base = fileConfig.ogImages;
+    options.ogImages =
+      typeof base === 'object' && base !== null && !Array.isArray(base)
+        ? { ...base, ...cli.ogImages }
+        : cli.ogImages;
+  }
   if (!options.sourceDir) options.sourceDir = 'dist';
 
   const log = createLogger(options.logLevel ?? 'info');
@@ -452,6 +482,27 @@ function resolveSourcePaths(options, dir) {
               ...locale,
               storageState: resolve(locale.storageState),
             })),
+          },
+        }
+      : {}),
+    ...(options.ogImages && typeof options.ogImages === 'object'
+      ? {
+          ogImages: {
+            ...options.ogImages,
+            ...(options.ogImages.template !== undefined
+              ? { template: resolve(options.ogImages.template) }
+              : {}),
+            ...(options.ogImages.style &&
+            typeof options.ogImages.style === 'object' &&
+            options.ogImages.style.logo &&
+            !/^(?:https?:|data:)/i.test(options.ogImages.style.logo)
+              ? {
+                  style: {
+                    ...options.ogImages.style,
+                    logo: resolve(options.ogImages.style.logo),
+                  },
+                }
+              : {}),
           },
         }
       : {}),
