@@ -890,7 +890,8 @@
       function localImage(value) {
         if (!value) return null;
         try {
-          return new URL(value, window.location.href).pathname;
+          const url = new URL(value, window.location.href);
+          return `${url.pathname}${url.search}`;
         } catch {
           return null;
         }

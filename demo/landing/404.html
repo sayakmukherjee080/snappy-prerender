@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found — snappy-prerender</title>
+    <meta
+      name="description"
+      content="The page you requested could not be found. Return to the snappy-prerender home page or check a site's crawler metadata."
+    />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('snappy-demo-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch {}
+    </script>
+    <style>
+__SHARED_STYLE__
+
+      .not-found { min-height: 58vh; display: flex; flex-direction: column; justify-content: center; }
+      .not-found .hero-actions { margin-top: 1.5rem; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      __HEADER__
+
+      <main>
+        <section class="hero not-found">
+          <p class="eyebrow">404 · Page not found</p>
+          <h1>This page is not in the <span class="accent-word">HTML.</span></h1>
+          <p class="hero-tagline">
+            The link may be broken or the page moved. Try one of these instead.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--primary" href="/">Back to home</a>
+            <a class="button" href="/check/">Check a site</a>
+            <a class="button" href="/releases/">Release notes</a>
+          </div>
+        </section>
+      </main>
+
+      __FOOTER__
+    </div>
+
+    <script>
+      const themeToggle = document.getElementById('theme-toggle');
+      const currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      const themeLabel = `Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} theme`;
+      themeToggle.setAttribute('aria-label', themeLabel);
+      themeToggle.setAttribute('title', themeLabel);
+      themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('snappy-demo-theme', next);
+        } catch {}
+        const label = `Switch to ${next === 'dark' ? 'light' : 'dark'} theme`;
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
+      });
+    </script>
+  </body>
+</html>

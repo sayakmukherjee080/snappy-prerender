@@ -8,6 +8,7 @@ import { resolveConfig } from '../src/core/config.js';
 import { prerender } from '../src/core/index.js';
 import { startStaticServer } from '../src/core/server.js';
 import { FEATURES } from './app/src/features.js';
+import { applyCacheBusting } from './cache-bust.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
@@ -455,25 +456,50 @@ async function writeReleasesPage() {
 }
 
 /**
+ * Reads the landing shell pieces shared by the standalone pages.
+ * @returns {Promise<{ style: string, header: string, footer: string }>}
+ */
+async function readLandingShell() {
+  const landing = await fs.readFile(path.join(here, 'landing', 'index.html'), 'utf8');
+  return {
+    style: landing.match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '',
+    header: landing.match(/<header class="topbar">[\s\S]*?<\/header>/i)?.[0] ?? '',
+    footer: landing.match(/<footer>[\s\S]*?<\/footer>/i)?.[0] ?? '',
+  };
+}
+
+/**
  * Builds the site checker page from the landing shell so both pages share the same
  * header, footer and theme styles.
  * @param {string} origin
  */
 async function writeCheckPage(origin) {
-  const landing = await fs.readFile(path.join(here, 'landing', 'index.html'), 'utf8');
-  const style = landing.match(/<style>([\s\S]*?)<\/style>/i)?.[1] ?? '';
-  const header = landing.match(/<header class="topbar">[\s\S]*?<\/header>/i)?.[0] ?? '';
-  const footer = landing.match(/<footer>[\s\S]*?<\/footer>/i)?.[0] ?? '';
+  const shell = await readLandingShell();
   const template = await fs.readFile(path.join(here, 'landing', 'check.html'), 'utf8');
   const apiOrigin = (process.env.DEMO_API_ORIGIN ?? '').replace(/\/+$/, '');
   const page = template
-    .replace('__SHARED_STYLE__', style)
-    .replace('__HEADER__', header)
-    .replace('__FOOTER__', footer)
+    .replace('__SHARED_STYLE__', shell.style)
+    .replace('__HEADER__', shell.header)
+    .replace('__FOOTER__', shell.footer)
     .replaceAll('__DEMO_ORIGIN__', origin)
     .replaceAll('__CHECK_API_ORIGIN__', apiOrigin);
   await fs.mkdir(path.join(site, 'check'), { recursive: true });
   await fs.writeFile(path.join(site, 'check', 'index.html'), page);
+}
+
+/**
+ * Writes the root 404 document used by static hosts for unknown paths.
+ */
+async function writeNotFoundPage() {
+  const shell = await readLandingShell();
+  const template = await fs.readFile(path.join(here, 'landing', '404.html'), 'utf8');
+  const page = template
+    .replace('__SHARED_STYLE__', shell.style)
+    .replace('__HEADER__', shell.header)
+    .replace('__FOOTER__', shell.footer);
+  await fs.writeFile(path.join(site, '404.html'), page);
+  await fs.writeFile(path.join(site, '.htaccess'), 'ErrorDocument 404 /404.html\n');
+  await fs.writeFile(path.join(site, 'after', '.htaccess'), 'ErrorDocument 404 /after/404.html\n');
 }
 
 /**
@@ -720,6 +746,7 @@ await writeRawFrame('raw-before.html', 'Without snappy-prerender: raw HTML', bef
 await writeRawFrame('raw-after.html', 'With snappy-prerender: raw HTML', afterHtml);
 await writeReleasesPage();
 await writeCheckPage(origin);
+await writeNotFoundPage();
 await writeDiscoveryFiles(origin);
 
 const social = {
@@ -780,6 +807,8 @@ await prerender({
   ],
 });
 
+const cacheBusted = await applyCacheBusting(site, { origin });
+console.log(`Cache-busted image references in ${cacheBusted} files.`);
 console.log('Built before, after, playback, raw source, releases, OG card and comparison page.');
 console.log(`Before: h1=${before.h1}, text=${before.textLength}, bytes=${before.htmlBytes}`);
 console.log(`After:  h1=${after.h1}, text=${after.textLength}, bytes=${after.htmlBytes}`);
