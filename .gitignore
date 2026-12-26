@@ -9,6 +9,7 @@ testcase/*/tmp
 demo/site
 *.log
 *.tgz
+*.zip
 .env
 .env.*
 !.env.example
