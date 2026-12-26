@@ -32,7 +32,7 @@ Options:
       --ready-flag <name>     Window flag awaited when defined (default: __prerenderReady)
       --no-headless           Run the browser visibly
       --wait-for <selector>   Wait for a selector on every route before capture
-      --browser <choice>      auto | chrome | msedge | chromium | path (default: auto)
+      --browser <choice>      auto | blood | chrome | msedge | chromium | path (default: auto)
       --no-browser-download   Refuse the Chrome for Testing fallback download
       --browser-download-hash <sha256>  Pin the fallback download to a SHA-256 digest
       --browser-download-version <build>  Pin the Chrome for Testing build id

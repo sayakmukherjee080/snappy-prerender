@@ -8,6 +8,7 @@ const parsed = parseArgs({
   options: {
     routes: { type: 'string' },
     concurrency: { type: 'string' },
+    browser: { type: 'string' },
     verify: { type: 'boolean' },
     'reuse-verification-context': { type: 'boolean' },
     audit: { type: 'boolean' },
@@ -24,6 +25,7 @@ if (parsed.values.help) {
 
   --routes <n>            Routes to generate (default: 500)
   --concurrency <n>       Browser page concurrency (default: 8)
+  --browser <choice>      Browser backend: auto|blood|chrome|msedge|chromium (default: auto)
   --verify                Run hydration verification
   --reuse-verification-context  Reuse one verification context per worker
   --audit                 Run the site audit
@@ -37,6 +39,7 @@ if (parsed.values.help) {
 
 const routeCount = Number(parsed.values.routes ?? 500);
 const concurrency = Number(parsed.values.concurrency ?? 8);
+const browser = parsed.values.browser ?? 'auto';
 if (!Number.isInteger(routeCount) || routeCount < 1) throw new Error('routes must be positive');
 if (!Number.isInteger(concurrency) || concurrency < 1) {
   throw new Error('concurrency must be positive');
@@ -66,6 +69,7 @@ try {
     crawl: false,
     logLevel: 'silent',
     concurrency,
+    browser,
     verify: parsed.values.verify ?? false,
     reuseVerificationContext: parsed.values['reuse-verification-context'] ?? false,
     audit: parsed.values.audit ?? false,

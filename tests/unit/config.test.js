@@ -307,6 +307,13 @@ describe('resolveConfig', () => {
     assert.match(warnings, /minifyCss has no effect/);
     assert.match(warnings, /allowedHosts has no effect/);
   });
+
+  it('accepts blood as an explicit browser and warns that browserArgs is Chrome-only', () => {
+    assert.equal(resolveConfig({ browser: 'blood' }).browser, 'blood');
+    assert.deepEqual(resolveConfig({ browser: 'blood' }).warnings, []);
+    const config = resolveConfig({ browser: 'blood', browserArgs: ['--disable-gpu'] });
+    assert.match(config.warnings.join('\n'), /browserArgs has no effect with browser "blood"/);
+  });
 });
 
 describe('isExecutablePath', () => {

@@ -23,7 +23,7 @@ snappy-prerender turns a client-rendered build into one static HTML file per rou
 
 Paste this into your coding agent (Claude Code, Codex, Cursor, OpenCode, or any agent that can run commands and edit files):
 
-> Set up `snappy-prerender` for this project. If it is not installed, run `npm install --save-dev snappy-prerender`. Read `node_modules/snappy-prerender/AGENTS.md` (or the [agent guide on GitHub](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/AGENTS.md)) and follow its setup checklist: inspect the framework and build output, wire the Vite plugin or postbuild CLI, configure routes, metadata and any needed prerender options, enable per-route Open Graph tags and card images when useful, then verify with a dry run and a real build.
+> Set up `snappy-prerender` for this project. If it is not installed, run `npm install --save-dev snappy-prerender`. Read `node_modules/snappy-prerender/AGENTS.md` (or the [agent guide on GitHub](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/AGENTS.md)) and follow its setup checklist: inspect the framework, build output and browser target, wire the Vite plugin or postbuild CLI, configure routes, metadata, browser selection and any needed prerender options, enable per-route Open Graph tags and card images when useful, then verify with a dry run and a real build.
 
 The agent guide lists every capability, option, CLI flag, framework note and limitation, plus setup and troubleshooting checks. The package ships `AGENTS.md`, so an agent working in an installed project can read it directly from `node_modules/snappy-prerender/AGENTS.md`.
 
@@ -67,6 +67,8 @@ npx snappy-prerender dist
 
 A failed render fails the build. Hydration, audit and page errors are reported by default; enable their failure gates when you want them enforced.
 
+By default, `browser: 'auto'` tries Blood Browser first, then installed Chrome or Edge, Playwright-managed Chromium, a cached Chrome for Testing build and a one-time download. See [Browser support](#browser-support).
+
 ## Coming from react-snap
 
 Run `npx snappy-prerender init`. It reads the `reactSnap` block in `package.json`, maps the options, and reports ignored keys with a reason. Most options keep their names. A few are renamed for current browsers, such as `puppeteerArgs` to `browserArgs` and `http2PushManifest` to `preloadManifest`. The full mapping is in the [migration guide](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/react-snap-migration.md).
@@ -74,7 +76,7 @@ Run `npx snappy-prerender init`. It reads the `reactSnap` block in `package.json
 | | react-snap | snappy-prerender |
 | --- | --- | --- |
 | Last release | 1.23.0, December 2018 | Active |
-| Browser | Puppeteer-era Chromium | Playwright with installed Chrome or Edge |
+| Browser | Puppeteer-era Chromium | Blood Browser by default, with Chrome, Edge or Playwright Chromium fallback |
 | Frameworks | React | React, Vue, Svelte, Preact, Angular, Solid, Lit, Ember, plain JavaScript |
 | React 18 and 19 | Open compatibility issue since 2023 | Supported |
 | Boot check | No | Per route |
@@ -90,6 +92,7 @@ No react-snap code is reused.
 - **Metadata and card images in the first response.** Titles, descriptions, canonical URLs, Open Graph, Twitter cards and JSON-LD, with optional automatic per-route tags and template-rendered Open Graph card images. React apps get `Head`; other frameworks call `setHead`. Site defaults live in one `metadata` block.
 - **Discovery files.** A sitemap built from rendered routes, a sitemap line in `robots.txt`, and an optional `llms.txt` index for AI crawlers.
 - **Boot check.** Reloads each page with your bundle and reports hydrated, re-rendered or undetected, with per-route policies.
+- **Browser selection.** `auto` tries Blood Browser first, then Chrome, Edge, Playwright Chromium, a cached Chrome for Testing build or a download. See [Browser support](#browser-support).
 - **Deterministic output.** Frozen clock, time zone and seeded `Math.random` during the build.
 - **Captured state.** Ajax responses, `window.snapSaveState()` data, CSS-in-JS styles and form values are written into the page.
 - **Output tuning.** Critical CSS, HTML and CSS minification, preconnect and preload hints, a preload manifest, and strict or hash-based CSP.
@@ -137,6 +140,19 @@ export default {
 - Knobs: `width`, `height`, `format`, `quality`, `directory`, `include`, `exclude`, `data` callback, `style` colors/font/logo, and `template` for a custom HTML file with escaped `{{title}}`, `{{description}}`, `{{url}}`, `{{route}}`, `{{siteName}}`, `{{logo}}` and custom tokens.
 - CLI flags: `--og-tags`, `--og-images`, `--og-image-template`, `--og-image-width`, `--og-image-height`, `--og-image-format`, `--og-image-quality` and `--og-image-dir`.
 - Generated cards are stored and restored by `incremental`, appear in `report.routeDetails[].ogImage` and `report.files`, and respect `dryRun`. Both features require `metadata.siteUrl`. See [Open Graph tags and card images](https://github.com/sayakmukherjee080/snappy-prerender/blob/main/docs/og-images.md) for every option, token and precedence rule.
+
+## Browser support
+
+- `browser: 'auto'` (default) tries Blood Browser first, then the system Chrome channel, the system Edge channel, Playwright-managed Chromium, a cached Chrome for Testing build and finally a one-time Chrome for Testing download.
+- Explicit choices never fall back: `blood` uses Blood Browser only, `chrome` and `msedge` only use that channel, `chromium` only uses Playwright-managed Chromium, and an executable path is launched directly. Set `browser: 'chrome'` to opt out of Blood Browser; install Chrome yourself or leave `auto` enabled to reach the fallback chain.
+- Blood Browser launches over CDP with pinned `@context-dot-dev/blood-browser` 0.1.1 and `playwright-core` 1.66.1. It listens on an ephemeral loopback port with a random bearer token passed only in the child process environment (never in CLI arguments or logs) and `--allow-private-networks` so it can load the local prerender server. The child process is stopped on startup failure and closed with the browser. TLS validation stays on unless `ignoreHTTPSErrors: true` is set.
+- Blood Browser officially supports Linux x64 with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+ (Ubuntu 20.04, Debian 10, RHEL 8, Amazon Linux 2023 or newer) and macOS 15+ on Apple silicon. Windows, Intel Macs and Alpine/musl have no native program and fall back to Chrome or Edge under `auto`.
+- Blood Browser is pre-alpha: JavaScript, layout and CDP support are incomplete, audio and video are not available, and its TLS implementation is unaudited. Use `browser: 'chrome'` when the app needs full Chromium behavior or production reliability.
+- `browserArgs`, `headless: false` and `browserDownload*` apply only to Chrome launch paths; `browserArgs` logs a warning and has no effect with explicit `browser: 'blood'`. Node.js 22.12 or later remains required; Blood Browser's launcher runs under the current Node, replacing itself with the native program on Node 22.15+ or 23.11+ and forwarding signals on older Node versions.
+
+### Benchmark
+
+On an Ubuntu 24.04 arm64 host with 2× ARM Neoverse-N1 and Node 24.21.0, 300 plain static routes at concurrency 8 took **305.7s with Chrome 156** versus **38.1s with Blood Browser 0.1.1** (8.0× faster). With hydration verification on 30 routes, Chrome took **62.4s** versus **8.5s** for Blood (7.3× faster). Results are specific to simple static pages; JS-heavy pages can differ. Reproduce with `npm run benchmark -- --routes 300 --concurrency 8 --browser chrome` and `--browser blood`.
 
 ## How it works
 
@@ -201,7 +217,7 @@ The data is fetched during the build and written into the HTML. With `cacheAjaxR
 
 ### Does it need Chrome?
 
-It uses installed Chrome or Edge when available. Otherwise it downloads Chrome for Testing once and caches it. You can pin the version and hash, or disable downloads.
+Not on platforms Blood Browser supports: `browser: 'auto'` (the default) tries Blood Browser first, then installed Chrome or Edge, Playwright-managed Chromium, a cached Chrome for Testing build and finally a one-time Chrome for Testing download. On Windows, Intel Macs and Alpine/musl, `auto` uses that fallback chain. Setting `browser: 'chrome'` skips Blood Browser but requires installed Chrome because explicit choices never fall back. You can pin or disable the Chrome for Testing download. See [Browser support](#browser-support) for Blood Browser's platform requirements and pre-alpha limitations.
 
 ### How is this different from a prerendering service?
 
@@ -225,7 +241,7 @@ A prerendering service renders pages per request for bots on its own servers. sn
 ## Requirements
 
 - Node.js 22.12 or later
-- Chrome or Edge installed, or permission for a one-time Chrome for Testing download
+- Blood Browser on Linux x64 with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+, or macOS 15+ on Apple silicon; other platforms need Chrome or Edge installed or permission for a one-time Chrome for Testing download
 - `beasties`, only if you use `inlineCss: 'critical'`
 
 ## Contributing

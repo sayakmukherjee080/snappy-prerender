@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Earlier history predates the release tags; see the Git history for those changes.
 
+## [2.14.0] - 2026-12-26
+
+### Added
+
+- Blood Browser support via `browser: 'blood'` and the default `browser: 'auto'` chain: Blood Browser first, then system Chrome, system Edge, Playwright-managed Chromium, cached Chrome for Testing and one-time Chrome for Testing download. Explicit browser choices never fall back; `browser: 'chrome'` opts out of Blood.
+- Pinned `@context-dot-dev/blood-browser` `0.1.1` dependency and Blood Browser launcher in `src/core/blood-browser.js`, listening on an ephemeral loopback port with a random bearer token passed only through the child environment, authenticated CDP discovery, Playwright `connectOverCDP` connection and child-process cleanup on failure and browser close.
+- Blood Browser config/CLI support, `browserArgs` warning for explicit Blood, unit tests and integration tests covering rendering, verification, locales, OG cards, caching, blocking and explicit Chrome opt-out.
+- `scripts/benchmark.mjs` `--browser` option for reproducible Blood Browser versus Chromium comparisons.
+- README, AGENTS, configuration and limitations documentation for Blood default behavior, platform support, security details and pre-alpha limitations, plus benchmark results.
+
+### Changed
+
+- Updated `playwright-core` from `1.63.0` to `1.66.1`.
+- Blood Browser is now the default browser where available; unsupported platforms and Blood startup failures fall through the existing Chrome/Edge/Playwright fallback chain under `auto`.
+- Pinned the vendor SRI console diagnostic assertion to explicit Chrome because Blood enforces SRI without emitting Chromium's console message; SRI behavior itself remains covered under Blood.
+
+### Security
+
+- Blood Browser listens only on loopback, uses a per-run cryptographically random bearer token that is never placed in CLI arguments or logs, stops child processes on startup failure and close, and keeps TLS validation enabled unless `ignoreHTTPSErrors: true` is configured. Blood Browser is pre-alpha with unaudited TLS and incomplete JavaScript/layout/CDP support; use `browser: 'chrome'` when full Chromium behavior is required.
+
 ## [2.13.0] - 2026-12-17
 
 ### Added

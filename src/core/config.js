@@ -20,7 +20,7 @@ import { normaliseOgImages, normaliseOgTags } from './og-config.js';
 export const MAX_DEFAULT_CONCURRENCY = 8;
 
 const LOG_LEVELS = ['silent', 'error', 'warn', 'info', 'debug'];
-const BROWSER_CHOICES = ['auto', 'chrome', 'msedge', 'chromium'];
+const BROWSER_CHOICES = ['auto', 'blood', 'chrome', 'msedge', 'chromium'];
 const INLINE_CSS_STRATEGIES = [false, true, 'inline', 'critical'];
 const CSP_MODES = ['off', 'strict', 'hash'];
 const FRAMEWORK_CHOICES = [

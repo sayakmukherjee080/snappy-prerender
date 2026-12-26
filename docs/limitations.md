@@ -15,6 +15,13 @@
   (where the network has settled) and another on the client's first render. The verifier
   reports those routes as `re-rendered`. Render deterministic markup instead — a plain
   `<img loading="lazy">` rather than a JS placeholder swap — or accept the re-render.
+- **Blood Browser is the default `auto` browser and is pre-alpha.** It supports Linux x64
+  with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+ (Ubuntu 20.04, Debian 10,
+  RHEL 8, Amazon Linux 2023 or newer) and macOS 15+ on Apple silicon; Windows, Intel Macs and
+  Alpine/musl fall back to Chrome/Edge under `auto`. JavaScript, layout and CDP support are
+  incomplete, audio and video are not available and TLS is unaudited. Set `browser: 'chrome'`
+  to opt out; explicit choices never fall back. `browserArgs`, `headless: false` and
+  `browserDownload*` apply only to Chrome launch paths.
 - **Authenticated routes need `storageState`.** Never prerender personal data into static
   HTML without deciding to.
 - **Path locale prefixes need app routing.** `locales.mode: 'path'` renders `/fr/...` pages,

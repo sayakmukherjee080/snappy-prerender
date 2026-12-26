@@ -19,7 +19,7 @@ npm install --save-dev snappy-prerender
 npm install --save-dev beasties
 ```
 
-3. Inspect the project before writing config: build tool and output directory, framework, public base path, public site URL, route list or crawl entry point, dynamic routes requiring API data, authenticated routes, and whether the app already writes metadata.
+3. Inspect the project before writing config: build tool and output directory, framework, public base path, public site URL, route list or crawl entry point, dynamic routes requiring API data, authenticated routes, whether the app already writes metadata, and the target platform/browser. Check Blood Browser platform support; `browser: 'auto'` falls back to Chrome or Edge on unsupported platforms or startup failure, and use `browser: 'chrome'` when full Chromium behavior is required.
 4. Wire prerendering using one of these integrations:
    - **Vite:** import `snappy` and add `snappy(options)` to `plugins` after the framework plugin in `vite.config.js`. It runs during the client build and uses Vite's resolved output directory and base.
    - **CLI after any build:** run `npx snappy-prerender dist` (replace `dist` with the real output directory).
@@ -62,7 +62,7 @@ export default {
 };
 ```
 
-Requirements: Node.js `>=22.12.0`; ESM package; installed Chrome or Edge, or permission for the one-time Chrome for Testing fallback download. The package is plain JavaScript with JSDoc types, not TypeScript.
+Requirements: Node.js `>=22.12.0`; ESM package; `browser: 'auto'` tries Blood Browser first on Linux x64 with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+, or macOS 15+ on Apple silicon, then falls back to installed Chrome or Edge, Playwright-managed Chromium, a cached Chrome for Testing build or a one-time Chrome for Testing download. Other platforms need Chrome or Edge installed or permission for that download. Blood Browser's launcher runs under the current Node, replacing itself with the native program on Node 22.15+ or 23.11+ and forwarding signals on older Node versions. The package is plain JavaScript with JSDoc types, not TypeScript.
 
 ## Capabilities and configuration
 
@@ -88,7 +88,7 @@ Requirements: Node.js `>=22.12.0`; ESM package; installed Chrome or Edge, or per
 
 - Readiness: `readyFlag` (`__prerenderReady`), `readySelector` (`null`), `waitFor` (`null`), `quietPeriod` (`500` ms), `timeout` (`30000` ms), `scrollToBottom` (`false`), `scrollStepDelay` (`100` ms).
 - App root: `container` (`null`) accepts `#root`, `#app`, `#__next` by default; a configured selector that matches nothing fails the route.
-- Browser and sessions: `browser` (`auto` | `chrome` | `msedge` | `chromium` | executable path), `browserDownload` (`true`), `browserDownloadHash` (`null`), `browserDownloadVersion` (`null`), `browserArgs` (`[]`), `headless` (`true`), `ignoreHTTPSErrors` (`false`), `viewport` (`1280x720`), `userAgent` (`SnappyPrerender`; set `null` for browser default), `storageState` (`null`; Playwright storage-state file for authenticated routes; never publish personal data).
+- Browser and sessions: `browser` (`auto` | `blood` | `chrome` | `msedge` | `chromium` | executable path). `auto` tries Blood Browser, then `chrome`, `msedge`, Playwright-managed Chromium, cached Chrome for Testing, then a Chrome for Testing download. Explicit choices never fall back: `blood` tries Blood only, `chrome` and `msedge` only use that channel, `chromium` only uses Playwright-managed Chromium, and a path launches that executable. Set `browser: 'chrome'` to opt out of Blood Browser. Blood launch uses CDP with pinned `@context-dot-dev/blood-browser` `0.1.1` and `playwright-core` `1.66.1`, an ephemeral loopback port, a random bearer token passed only in the child environment (never in CLI arguments or logs) and `--allow-private-networks` so it can reach the local prerender server; TLS validation stays on unless `ignoreHTTPSErrors: true`; child processes are stopped on failure and closed with the browser. Blood Browser is pre-alpha with incomplete JavaScript, layout and CDP support, no audio/video and unaudited TLS; it supports Linux x64 with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+ and macOS 15+ arm64 only, so Windows, Intel Macs and Alpine/musl fall back to Chrome/Edge under `auto`. `browserDownload` (`true`), `browserDownloadHash` (`null`), `browserDownloadVersion` (`null`), `browserArgs` (`[]`; warns and has no effect with explicit `browser: 'blood'`) and `headless` (`true`; `headless: false` is Chrome-only) apply only to Chrome launch paths. Context options: `ignoreHTTPSErrors` (`false`), `viewport` (`1280x720`), `userAgent` (`SnappyPrerender`; set `null` for browser default), `storageState` (`null`; Playwright storage-state file for authenticated routes; never publish personal data).
 - Fetch timing and retries: `concurrency` (derived from CPU, capped at 8), `retries` (`0`), `retryDelay` (`500` ms), `traceOnError` (`false`; Playwright trace under `snappy-traces/`).
 - Determinism: `freezeTime` (`false`; `true` uses `SOURCE_DATE_EPOCH` or run start; accepts ISO string or epoch ms), `timezone` (`null`), `randomSeed` (`null`), `freezeAnimations` (`true`). Fixed clock exposes `window.__SNAPPY_NOW__` and `window.__SNAPPY_NOW_ISO__`; `performance.now()` and `crypto.randomUUID()` are not patched.
 - `serveCmd` (`null`): command that starts an app server instead of static serving; requires `url` (origin without a path) and uses `serveCmdTimeout` (`30000` ms) plus `shutdownTimeout` (`5000` ms). `base` still controls the sub-path.
@@ -183,6 +183,7 @@ Validated matrix: React 16.8–19.2, Vue 3.0–3.5.44, Svelte 3.29–5.57.3, Pre
 ### Important limitations and safety
 
 - Build-time data is a snapshot. Prerender only public or intentionally chosen authenticated content. Never put private, user-specific or secret data into static HTML; use `storageState` only for routes whose content may be published.
+- Blood Browser is the default `auto` browser and is pre-alpha. JavaScript, layout and CDP support are incomplete, audio and video are unavailable and TLS is unaudited. It supports Linux x64 with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+ and macOS 15+ arm64 only; Windows, Intel Macs and Alpine/musl fall back to Chrome/Edge under `auto`. Set `browser: 'chrome'` when full Chromium behavior is required; explicit choices do not fall back.
 - Hydration mismatches from time, randomness, viewport, storage or load-state-dependent markup should be fixed in the app or handled with `freezeTime`, `randomSeed`, `hydration.allowRerender`, `hydration.skip` or `routeOverrides`.
 - `Head` is client-side only. `tags` script/style text is escaped; `noscript.html` is trusted raw HTML and must never receive untrusted input.
 - Path locale prefixes require app routing or translated `routes`; a cookie/localStorage-only locale does not create crawlable URLs.
@@ -200,8 +201,12 @@ npm install
 npm test                 # unit tests
 npm run test:integration # browser/integration tests
 npm run lint             # Biome check
+npm run benchmark -- --routes 300 --concurrency 8 --browser blood
+npm run benchmark -- --routes 300 --concurrency 8 --browser chrome
 node demo/build.mjs      # rebuild demo/site (slow: full testcase prerender)
 ```
+
+- Blood Browser is the default `auto` backend; use `--browser chrome` for a full-Chromium benchmark or verification run. Benchmark results are workload-specific; keep the same host, route count and concurrency when comparing.
 
 - Source is plain JavaScript with JSDoc; write no TypeScript files or `.ts`/`.tsx`.
 - Keep public options, CLI flags and `docs/` in sync when adding a capability. Add tests for the behavior and document defaults/limits.

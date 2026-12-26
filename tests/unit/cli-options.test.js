@@ -93,6 +93,11 @@ describe('cliOptions drift and container flags', () => {
     assert.equal(options.incremental.mode, 'trust');
   });
 
+  it('maps the browser choice including blood', () => {
+    assert.equal(cliOptions({ values: { browser: 'blood' }, positionals: [] }).browser, 'blood');
+    assert.equal(cliOptions({ values: {}, positionals: [] }).browser, undefined);
+  });
+
   it('maps Open Graph flags', () => {
     const tags = cliOptions({ values: { 'og-tags': true }, positionals: [] });
     assert.deepEqual(tags.ogTags, { enabled: true });

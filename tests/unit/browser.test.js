@@ -32,10 +32,18 @@ describe('browserCacheDir', () => {
 
 describe('browserSteps', () => {
   it('falls through every source only for auto', () => {
-    assert.deepEqual(browserSteps('auto'), ['chrome', 'msedge', 'playwright', 'cache', 'download']);
+    assert.deepEqual(browserSteps('auto'), [
+      'blood',
+      'chrome',
+      'msedge',
+      'playwright',
+      'cache',
+      'download',
+    ]);
   });
 
   it('never substitutes another browser for an explicit channel', () => {
+    assert.deepEqual(browserSteps('blood'), ['blood']);
     assert.deepEqual(browserSteps('chrome'), ['chrome']);
     assert.deepEqual(browserSteps('msedge'), ['msedge']);
   });

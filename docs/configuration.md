@@ -81,13 +81,13 @@ The function runs once per build. If it throws, the CLI stops before rendering.
 | `viewport` | `1280x720` | Browser viewport |
 | `storageState` | `null` | Playwright storage state file for authenticated routes |
 | `userAgent` | `SnappyPrerender` | Rendering user agent. `null` uses the browser default |
-| `browser` | `auto` | `auto`, `chrome`, `msedge`, `chromium` or an executable path |
-| `browserDownload` | `true` | Allow the Chrome for Testing fallback download |
-| `browserDownloadHash` | `null` | SHA-256 digest for the fallback download |
-| `browserDownloadVersion` | `null` | Chrome for Testing build id |
-| `browserArgs` | `[]` | Extra browser launch arguments |
-| `headless` | `true` | Run headless |
-| `ignoreHTTPSErrors` | `false` | Ignore TLS errors while rendering |
+| `browser` | `auto` | `auto`, `blood`, `chrome`, `msedge`, `chromium` or an executable path. `auto` tries Blood Browser, Chrome, Edge, Playwright Chromium, cached Chrome for Testing, then a download; explicit choices never fall back |
+| `browserDownload` | `true` | Allow the Chrome for Testing fallback download. Chrome launch paths only |
+| `browserDownloadHash` | `null` | SHA-256 digest for the fallback download. Chrome launch paths only |
+| `browserDownloadVersion` | `null` | Chrome for Testing build id. Chrome launch paths only |
+| `browserArgs` | `[]` | Extra browser launch arguments for Chrome launch paths. Warns and has no effect with explicit `browser: 'blood'` |
+| `headless` | `true` | Run headless for Chrome launch paths. Ignored by Blood Browser |
+| `ignoreHTTPSErrors` | `false` | Ignore TLS errors while rendering. Leave false to preserve certificate validation |
 | `blockThirdParty` | `false` | Abort third-party requests. Leave off for CMS and API data |
 | `allowedHosts` | `[]` | Hosts kept reachable when `blockThirdParty` is on |
 | `freezeAnimations` | `true` | Disable animations and emulate reduced motion |
@@ -98,6 +98,16 @@ The function runs once per build. If it throws, the CLI stops before rendering.
 | `url` | `null` | App origin for `serveCmd`. Use `base` for a subpath |
 | `serveCmdTimeout` | `30000` | Wait for `serveCmd` to answer, in ms |
 | `shutdownTimeout` | `5000` | Grace period before killing `serveCmd`, in ms |
+
+### Browser selection
+
+`browser: 'auto'` (the default) tries Blood Browser, the system Chrome channel, the system Edge channel, Playwright-managed Chromium, a cached Chrome for Testing build and finally a Chrome for Testing download. Explicit choices only try the named browser: `blood` has no fallback, `chrome` and `msedge` only use that channel, `chromium` only uses Playwright-managed Chromium, and an executable path is launched directly. Set `browser: 'chrome'` to opt out of Blood Browser.
+
+Blood Browser launches over CDP with pinned `@context-dot-dev/blood-browser` `0.1.1` and `playwright-core` `1.66.1`. It listens on an ephemeral loopback port with a random 32-byte bearer token passed only in the child process environment (never in CLI arguments or logs) and `--allow-private-networks` so it can reach the local prerender server. Startup failures stop the child process, and closing the browser tears down both the CDP connection and the child process. TLS validation remains on unless `ignoreHTTPSErrors: true`; Blood Browser's own TLS implementation is unaudited.
+
+Blood Browser officially supports Linux x64 with AVX2 or arm64 (Armv8.2 with dot product) with glibc 2.28+ (Ubuntu 20.04, Debian 10, RHEL 8, Amazon Linux 2023 or newer) and macOS 15+ on Apple silicon. Windows, Intel Macs and Alpine/musl have no native program and fall through to Chrome/Edge under `auto`. It is pre-alpha with incomplete JavaScript, layout and CDP support, no audio/video and unaudited TLS; use `browser: 'chrome'` when full browser behavior is required.
+
+`browserArgs`, `headless: false` and `browserDownload*` apply only to Chrome launch paths. `browserArgs` logs a config warning and has no effect with explicit `browser: 'blood'`. Node.js `>=22.12.0` remains required; Blood Browser's launcher runs under the current Node, replacing itself with the native program on Node 22.15+ or 23.11+ and forwarding signals on older Node versions.
 
 ## Capture and output
 

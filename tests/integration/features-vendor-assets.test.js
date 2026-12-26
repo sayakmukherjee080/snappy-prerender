@@ -265,7 +265,7 @@ describe('prerender integration: asset localization', () => {
     assert.notEqual(second.routeDetails[0].status, 'cached');
   });
 
-  it('keeps an asset with a mismatched SRI external and out of the cache', async () => {
+  it('keeps an asset with a mismatched SRI external and out of the cache', async (t) => {
     const cdn = await startCdn();
     const integrity = 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
     const sourceDir = await makeStaticSite({
@@ -295,12 +295,22 @@ describe('prerender integration: asset localization', () => {
     assert.equal(html.includes('snappy-assets/'), false);
 
     const server = await startStaticServer({ dir: secondDestination, base: '/' });
-    const { browser } = await launchBrowser(resolveConfig({ logLevel: 'silent' }), {
-      info() {},
-      warn() {},
-      error() {},
-      debug() {},
-    });
+    // Blood blocks mismatched SRI without emitting the console diagnostic, so pin the
+    // browser that reports it for this Chrome-specific assertion.
+    let launched;
+    try {
+      launched = await launchBrowser(resolveConfig({ browser: 'chrome', logLevel: 'silent' }), {
+        info() {},
+        warn() {},
+        error() {},
+        debug() {},
+      });
+    } catch (error) {
+      await server.close();
+      t.skip(`system Chrome unavailable for SRI console check: ${error.message.split('\n')[0]}`);
+      return;
+    }
+    const { browser } = launched;
     try {
       const context = await browser.newContext({ javaScriptEnabled: true });
       const page = await context.newPage();

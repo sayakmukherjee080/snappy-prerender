@@ -12,6 +12,11 @@ export function addConfigWarnings(config, userOptions, defaults) {
       warn(`unknown option "${key}" is ignored; check the spelling`);
     }
   }
+  if (config.browser === 'blood' && config.browserArgs.length > 0) {
+    warn(
+      'browserArgs has no effect with browser "blood"; launch arguments apply only to Chrome-based browsers',
+    );
+  }
   if (!config.verify) {
     for (const key of [
       'verifyChangedOnly',

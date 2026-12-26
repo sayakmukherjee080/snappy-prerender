@@ -1,6 +1,6 @@
 {
   "name": "snappy-prerender",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "description": "Install the maintained react-snap alternative: MIT drop-in static prerendering for React, Vue, Svelte, Preact, Angular, Solid, Lit, Ember and vanilla SPAs, including Vite builds. Playwright, hydration checks and AI-crawler-friendly output.",
   "type": "module",
   "license": "MIT",
@@ -85,11 +85,12 @@
     "prepublishOnly": "npm run lint && npm test && npm run test:integration"
   },
   "dependencies": {
+    "@context-dot-dev/blood-browser": "0.1.1",
     "@puppeteer/browsers": "3.2.3",
     "clean-css": "5.3.3",
     "html-minifier-terser": "7.2.0",
     "parse5": "8.0.0",
-    "playwright-core": "1.63.0",
+    "playwright-core": "1.66.1",
     "sirv": "3.0.2"
   },
   "devDependencies": {

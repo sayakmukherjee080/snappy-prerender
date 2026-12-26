@@ -2,31 +2,35 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { launchBloodBrowser } from './blood-browser.js';
 import { isExecutablePath } from './config.js';
 
 /**
  * Lists the resolution steps for a browser option. Explicit choices only ever try the
- * browser they name, so a machine without Chrome cannot silently prerender in Edge;
- * `auto` is the only choice that falls through the machine, the Playwright cache, a
- * cached Chrome for Testing, and finally a download.
+ * browser they name, so a machine without Chrome cannot silently prerender in Edge and
+ * `blood` never falls back; `auto` is the only choice that falls through Blood Browser,
+ * the machine's browser, the Playwright cache, a cached Chrome for Testing, and finally
+ * a download.
  */
 export function browserSteps(browser) {
-  if (browser === 'auto') return ['chrome', 'msedge', 'playwright', 'cache', 'download'];
+  if (browser === 'auto') return ['blood', 'chrome', 'msedge', 'playwright', 'cache', 'download'];
+  if (browser === 'blood') return ['blood'];
   if (browser === 'chromium') return ['playwright'];
   if (browser === 'chrome' || browser === 'msedge') return [browser];
   return [];
 }
 
 /**
- * Resolves a usable Chromium-compatible browser. Explicit channel choices fail rather
- * than falling back, while `auto` prefers the machine's browser, then any cached
- * download, then a one-time Chrome for Testing install.
+ * Resolves a usable browser. Explicit choices fail rather than falling back, while
+ * `auto` prefers Blood Browser, then the machine's browser, then any cached download,
+ * then a one-time Chrome for Testing install.
  */
 export async function launchBrowser(config, log) {
   if (isExecutablePath(config.browser)) {
     return {
       browser: await launch(config, { executablePath: config.browser }),
       source: config.browser,
+      kind: 'chromium',
     };
   }
 
@@ -36,10 +40,16 @@ export async function launchBrowser(config, log) {
       const launched = await runStep(step, config, log);
       if (launched) return launched;
     } catch (error) {
-      attempts.push(`${step}: ${firstLine(error.message)}`);
+      const detail = config.browser === 'blood' ? error.message : firstLine(error.message);
+      attempts.push(`${step}: ${detail}`);
     }
   }
 
+  if (config.browser === 'blood') {
+    throw new Error(
+      `Blood Browser failed to start and browser "blood" has no fallback. Tried:\n  ${attempts.join('\n  ')}`,
+    );
+  }
   if (!config.browserDownload) {
     throw new Error(
       `No usable browser found and browserDownload is disabled. Tried:\n  ${attempts.join('\n  ')}`,
@@ -56,11 +66,22 @@ export async function launchBrowser(config, log) {
 // Runs one browser resolution step and returns the launched browser, or null when the
 // step has nothing to offer on this machine.
 async function runStep(step, config, log) {
+  if (step === 'blood') {
+    return {
+      browser: await launchBloodBrowser(config),
+      source: 'Blood Browser',
+      kind: 'blood',
+    };
+  }
   if (step === 'chrome' || step === 'msedge') {
-    return { browser: await launch(config, { channel: step }), source: `system ${step}` };
+    return {
+      browser: await launch(config, { channel: step }),
+      source: `system ${step}`,
+      kind: 'chromium',
+    };
   }
   if (step === 'playwright') {
-    return { browser: await launch(config, {}), source: 'playwright cache' };
+    return { browser: await launch(config, {}), source: 'playwright cache', kind: 'chromium' };
   }
   if (step === 'cache') {
     const cached = await findCachedChrome(config);
@@ -68,6 +89,7 @@ async function runStep(step, config, log) {
     return {
       browser: await launch(config, { executablePath: cached.executablePath }),
       source: `cached Chrome for Testing ${cached.buildId}`,
+      kind: 'chromium',
     };
   }
   if (step === 'download') {
@@ -76,6 +98,7 @@ async function runStep(step, config, log) {
     return {
       browser: await launch(config, { executablePath }),
       source: `downloaded ${executablePath}`,
+      kind: 'chromium',
     };
   }
   return null;
